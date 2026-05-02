@@ -1,0 +1,9 @@
+[
+  {
+    "username": "aika",
+    "password": "starhwa07",
+    "balance": 1e+16,
+    "failed_attempts": 0,
+    "lock_until": null
+  }
+]

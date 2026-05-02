@@ -1,0 +1,129 @@
+import json
+import os
+import time
+from datetime import datetime
+
+# Fayl yolları
+USERS_FILE = 'users.json'
+PRODUCTS_FILE = 'products.json'
+LOG_FORMAT = "history_{}.log"
+BASKET_FORMAT = "basket_{}.json"
+FAVORITES_FORMAT = "favorites_{}.json"
+PURCHASES_FORMAT = "purchases_{}.json"
+
+def load_json(filename, default):
+    if not os.path.exists(filename):
+        with open(filename, 'w', encoding='utf-8') as f:
+            json.dump(default, f, indent=2)
+        return default
+    with open(filename, 'r', encoding='utf-8') as f:
+        return json.load(f)
+
+def save_json(filename, data):
+    with open(filename, 'w', encoding='utf-8') as f:
+        json.dump(data, f, indent=2)
+
+def log_event(username, message):
+    timestamp = datetime.now().strftime("%Y-%m-%D %H:%M:%S")
+    with open(LOG_FORMAT.format(username), 'a', encoding='utf-8') as f:
+        f.write(f"[{timestamp}] {message}\n")
+
+# Default məhsullar
+default_products = {
+    "Geyimlər": [
+        {"id": 1, "name": "T-Shirt", "price": 100.00},
+        {"id": 2, "name": "Hoodie", "price":245.00},
+        {"id": 3, "name": "Jeans", "price": 160.00}
+    ],
+    "Elektronika": [
+        {"id": 4, "name": "Qulaqlıq", "price": 400.00},
+        {"id": 5, "name": "Powerbank", "price": 165.00}
+    ]
+}
+
+class StoreSystem:
+    def __init__(self):
+        self.users = load_json(USERS_FILE, [{"username": "aika", "password": "starhwa07", "balance": 10000000000000000.0, "failed_attempts": 0, "lock_until": None}])
+        self.products = load_json(PRODUCTS_FILE, default_products)
+        self.current_user = None
+
+    def login(self):
+        print("--- Giriş Paneli ---")
+        username = input("İstifadəçi adı: ")
+        
+        user = next((u for u in self.users if u['username'] == username), None)
+        if not user:
+            print("İstifadəçi tapılmadı.")
+            return False
+
+        # Cooldown yoxlanışı
+        if user['lock_until'] and time.time() < user['lock_until']:
+            remaining = int(user['lock_until'] - time.time())
+            print(f"Hesab bloklanıb! Gözləyin: {remaining} saniyə.")
+            return False
+
+        attempts = 0
+        while attempts < 3:
+            password = input(f"Parol daxil edin (Cəhd {attempts+1}/3): ")
+            
+            if user['password'] == password:
+                self.current_user = user
+                user['failed_attempts'] = 0
+                user['lock_until'] = None
+                save_json(USERS_FILE, self.users)
+                log_event(user['username'], "LOGIN_SUCCESS")
+                return True
+            else:
+                attempts += 1
+                print("Səhv parol!")
+
+        # 3 cəhd bitdikdən sonra bloklanma hissəsi:
+        user['lock_until'] = time.time() + 10
+        save_json(USERS_FILE, self.users)
+        log_event(user['username'], "LOGIN_FAIL -> COOLDOWN 10s")
+        print("3 dəfə səhv daxil etdiniz. 10 saniyəlik blok tətbiq edildi.")
+        return False
+        def login(self):
+         print("---Giris paneli---")
+        username = input("Username daxil edin: ")
+      
+        user = next((u for u in self.users if u['username'] == username), None)
+
+        if not user:
+            print("İstifadəçi tapılmadı!")
+            return False
+
+
+        attempts = 0
+        while attempts < 3:
+            
+            password = input(f"Parol daxil edin (Cəhd {attempts + 1}/3): ")
+            
+            if user['password'] == password:
+                print(f"Xoş gəldiniz, {username}!")
+                self.current_user = user
+                user['failed_attempts'] = 0
+                user['lock_until'] = None
+                save_json(USERS_FILE, self.users)
+                return True 
+            else:
+                attempts += 1
+                print("Səhv parol!")
+
+        
+        user['lock_until'] = time.time() + 10
+        save_json(USERS_FILE, self.users)
+        log_event(user['username'], "LOGIN_FAIL -> COOLDOWN 10s")
+        print("3 dəfə səhv daxil etdiniz. 10 saniyəlik blok tətbiq edildi.")
+        return False
+if __name__=="__main__":
+ system = StoreSystem()
+if system.login():
+      print("sisteme giris edildi!")
+                                              
+                                            
+
+                                
+                            
+                            
+
